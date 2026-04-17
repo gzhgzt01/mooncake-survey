@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>中秋文创月饼礼盒调查问卷</title>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <style>
+    /* ===== 全局 ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(135deg, #fff8f0 0%, #fff3e0 100%);
+      min-height: 100vh;
+      padding: 24px 16px 60px;
+      color: #333;
+    }
+
+    /* 浮动装饰月饼 */
+    .deco {
+      position: fixed;
+      font-size: 48px;
+      opacity: 0.07;
+      pointer-events: none;
+      animation: float 8s ease-in-out infinite;
+      z-index: 0;
+    }
+    .deco:nth-child(1){ top: 5%;  left: 3%;  animation-delay: 0s; }
+    .deco:nth-child(2){ top: 20%; right: 4%; animation-delay: 2s; }
+    .deco:nth-child(3){ bottom: 15%; left: 6%; animation-delay: 4s; }
+    .deco:nth-child(4){ bottom: 8%; right: 5%; animation-delay: 1s; }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-18px); }
+    }
+
+    /* ===== 卡片容器 ===== */
+    .card {
+      position: relative;
+      z-index: 1;
+      max-width: 640px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 8px 40px rgba(200, 100, 20, 0.10);
+      overflow: hidden;
+    }
+
+    /* 顶部 Banner */
+    .banner {
+      background: linear-gradient(135deg, #e8620a, #f5a623);
+      padding: 32px 28px 24px;
+      color: #fff;
+      text-align: center;
+    }
+    .banner .emoji { font-size: 44px; display: block; margin-bottom: 10px; }
+    .banner h1 { font-size: 1.35rem; font-weight: 700; line-height: 1.4; }
+    .banner p {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      opacity: 0.92;
+      line-height: 1.6;
+    }
+    .banner .tag {
+      display: inline-block;
+      background: rgba(255,255,255,0.22);
+      border-radius: 20px;
+      padding: 3px 14px;
+      font-size: 0.78rem;
+      margin-top: 12px;
+    }
+
+
+
+    /* 进度条 */
+    .progress-wrap {
+      padding: 14px 28px 0;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: #aaa;
+      margin-bottom: 6px;
+    }
+    .progress-bar {
+      height: 6px;
+      background: #f0e8e0;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #e8620a, #f5a623);
+      border-radius: 6px;
+      transition: width 0.4s ease;
+      width: 0%;
+    }
+
+    /* ===== 表单内容 ===== */
+    .form-body { padding: 20px 28px 32px; }
+
+    /* 章节标题 */
+    .section-title {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #e8620a;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin: 28px 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: #f5e8d8;
+    }
+
+    /* 题目 */
+    .question {
+      margin-bottom: 24px;
+    }
+    .q-label {
+      font-size: 0.97rem;
+      font-weight: 600;
+      color: #222;
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+    .q-label .q-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      background: linear-gradient(135deg, #e8620a, #f5a623);
+      color: #fff;
+      border-radius: 50%;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-right: 8px;
+      flex-shrink: 0;
+    }
+    .q-label .optional {
+      font-size: 0.75rem;
+      color: #bbb;
+      font-weight: 400;
+      margin-left: 6px;
+    }
+
+    /* 单选 / 多选选项 */
+    .options { display: flex; flex-direction: column; gap: 10px; }
+    .option-item { display: none; }
+    .option-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 16px;
+      border: 2px solid #f0e8e0;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 0.93rem;
+      color: #444;
+      transition: all 0.2s;
+      user-select: none;
+    }
+    .option-label:hover { border-color: #f5a623; background: #fffaf5; }
+    .option-item:checked + .option-label {
+      border-color: #e8620a;
+      background: #fff8f2;
+      color: #e8620a;
+      font-weight: 600;
+    }
+    .option-icon {
+      width: 20px;
+      height: 20px;
+      border: 2px solid #ddd;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.2s;
+    }
+    .option-item:checked + .option-label .option-icon {
+      border-color: #e8620a;
+      background: #e8620a;
+    }
+    .option-item:checked + .option-label .option-icon::after {
+      content: '';
+      width: 8px;
+      height: 8px;
+      background: #fff;
+      border-radius: 50%;
+    }
+    /* 多选 checkbox 方形 */
+    .option-item[type="checkbox"] + .option-label .option-icon {
+      border-radius: 6px;
+    }
+    .option-item[type="checkbox"]:checked + .option-label .option-icon::after {
+      content: '✓';
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 0;
+      background: transparent;
+      width: auto;
+      height: auto;
+    }
+
+    /* 文本输入 */
+    .text-input {
+      width: 100%;
+      border: 2px solid #f0e8e0;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 0.93rem;
+      color: #333;
+      font-family: inherit;
+      resize: vertical;
+      transition: border-color 0.2s;
+      outline: none;
+    }
+    .text-input:focus { border-color: #f5a623; background: #fffaf5; }
+
+    /* 联系方式区（隐藏/显示） */
+    #contact-block {
+      display: none;
+      margin-top: 12px;
+      padding: 14px 16px;
+      background: #fff8f2;
+      border-radius: 12px;
+      border: 1px dashed #f5a623;
+    }
+    #contact-block label {
+      display: block;
+      font-size: 0.85rem;
+      color: #888;
+      margin-bottom: 6px;
+    }
+    #contact-block input {
+      width: 100%;
+      border: 2px solid #f0e8e0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+    }
+    #contact-block input:focus { border-color: #f5a623; }
+
+    /* 提交按钮 */
+    .submit-btn {
+      display: block;
+      width: 100%;
+      margin-top: 32px;
+      padding: 16px;
+      background: linear-gradient(135deg, #e8620a, #f5a623);
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      letter-spacing: 0.05em;
+      box-shadow: 0 4px 20px rgba(232, 98, 10, 0.3);
+      transition: all 0.2s;
+    }
+    .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 28px rgba(232,98,10,0.38); }
+    .submit-btn:active { transform: translateY(0); }
+    .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    /* 成功页 */
+    #success-page {
+      display: none;
+      text-align: center;
+      padding: 60px 28px;
+    }
+    #success-page .success-icon { font-size: 64px; display: block; margin-bottom: 20px; }
+    #success-page h2 { font-size: 1.4rem; color: #e8620a; margin-bottom: 10px; }
+    #success-page p { color: #888; font-size: 0.92rem; line-height: 1.7; }
+
+    /* 必填提示 */
+    .err-tip {
+      display: none;
+      font-size: 0.78rem;
+      color: #e8620a;
+      margin-top: 6px;
+    }
+    .question.has-error .err-tip { display: block; }
+    .question.has-error .option-label { border-color: #ffc5a0; }
+
+    /* 响应式 */
+    @media(max-width: 420px) {
+      .banner h1 { font-size: 1.15rem; }
+      .form-body { padding: 16px 18px 28px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- 装饰元素 -->
+<div class="deco">🥮</div>
+<div class="deco">🌕</div>
+<div class="deco">🥮</div>
+<div class="deco">🌙</div>
+
+<div class="card">
+
+  <!-- Banner -->
+  <div class="banner">
+    <span class="emoji">🥮</span>
+    <h1>中秋文创月饼礼盒调查问卷</h1>
+    <p>我们正在设计一款适合大学生的中秋文创月饼礼盒，<br>主打"校园情感表达"，用于中秋送同学/朋友/家人。<br>只需 1–2 分钟，感谢你的真实反馈 🙏</p>
+    <span class="tag">大学生专属版</span>
+  </div>
+
+  <!-- 进度条 -->
+  <div class="progress-wrap">
+    <div class="progress-label">
+      <span>填写进度</span>
+      <span id="progress-text">0 / 13</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+  </div>
+
+  <!-- 表单 -->
+  <form class="form-body" id="survey-form" novalidate>
+
+    <!-- ── 一、基础信息 ── -->
+    <div class="section-title">一、基础信息</div>
+
+    <!-- Q1 -->
+    <div class="question" id="q1-wrap" data-required="true">
+      <div class="q-label"><span class="q-num">1</span>你的年级是？</div>
+      <div class="options">
+        <input class="option-item" type="radio" name="q1" id="q1a" value="大一"><label class="option-label" for="q1a"><span class="option-icon"></span>大一</label>
+        <input class="option-item" type="radio" name="q1" id="q1b" value="大二"><label class="option-label" for="q1b"><span class="option-icon"></span>大二</label>
+        <input class="option-item" type="radio" name="q1" id="q1c" value="大三"><label class="option-label" for="q1c"><span class="option-icon"></span>大三</label>
+        <input class="option-item" type="radio" name="q1" id="q1d" value="大四"><label class="option-label" for="q1d"><span class="option-icon"></span>大四</label>
+        <input class="option-item" type="radio" name="q1" id="q1e" value="研究生"><label class="option-label" for="q1e"><span class="option-icon"></span>研究生</label>
+      </div>
+      <div class="err-tip">请选择你的年级</div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="question" id="q2-wrap">
+      <div class="q-label"><span class="q-num">2</span>你的性别是？<span class="optional">（可选填）</span></div>
+      <div class="options">
+        <input class="option-item" type="radio" name="q2" id="q2a" value="男"><label class="option-label" for="q2a"><span class="option-icon"></span>男</label>
+        <input class="option-item" type="radio" name="q2" id="q2b" value="女"><label class="option-label" for="q2b"><span class="option-icon"></span>女</label>
+      </div>
+    </div>
+
+    <!-- ── 二、核心行为 ── -->
+    <div class="section-title">二、核心行为问题</div>
+
+    <!-- Q3 -->
+    <div class="question" id="q3-wrap" data-required="true">
+      <div class="q-label"><span class="q-num">3</span>中秋节你一般会不会送点东西给别人？</div>
+      <div class="options">
+        <input class="option-item" type="radio" name="q3" id="q3a" value="会（基本每年都会）"><label class="option-label" for="q3a"><span class="option-icon"></span>会（基本每年都会）</label>
+        <input class="option-item" type="radio" name="q3" id="q3b" value="偶尔会"><label class="option-label" for="q3b"><span class="option-icon"></span>偶尔会</label>
+        <input class="option-item" type="radio" name="q3" id="q3c" value="基本不会"><label class="option-label" for="q3c"><span class="option-icon"></span>基本不会</label>
+      </div>
+      <div class="err-tip">请选择一项</div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="question" id="q4-wrap" data-required="true">
+      <div class="q-label"><span class="q-num">4</span>如果你会送，一般是送给谁？<span class="optional">（可多选）</span></div>
+      <div class="options">
+        <input class="option-item" type="checkbox" name="q4" id="q4a" value="男女朋友"><label class="option-label" for="q4a"><span class="option-icon"></span>男女朋友</label>
+        <input class="option-item" type="checkbox" name="q4" id="q4b" value="室友/同学"><label class="option-label" for="q4b"><span class="option-icon"></span>室友 / 同学</label>
+        <input class="option-item" type="checkbox" name="q4" id="q4c" value="家人"><label class="option-label" for="q4c"><span class="option-icon"></span>家人</label>
+        <input class="option-item" type="checkbox" name="q4" id="q4d" value="老师"><label class="option-label" for="q4d"><span class="option-icon"></span>老师</label>
+        <input class="option-item" type="checkbox" name="q4" id="q4e" value="不确定"><label class="option-label" for="q4e"><span class="option-icon"></span>不确定</label>
+      </div>
+      <div class="err-tip">请至少选择一项</div>
+    </div>
+
+    <!-- Q5 -->
+    <div class="question" id="q5-wrap" data-required="true">
+      <div class="q-label"><span class="q-num">5</span>如果不买这种礼盒，你更可能选择？</div>
+      <div class="options">
+        <input class="option-item" type="radio" name="q5" id="q5a" value="普通月饼"><label class="option-label" for="q5a"><span class="option-icon"></span>普通月饼</label>
+        <input class="option-item" type="radio" name="q5" id="q5b" value="零食礼盒"><label class="option-label" for="q5b"><span class="option-icon"></span>零食礼盒</label>
+        <input class="option-item" type="radio" name="q5" id="q5c" value="直接发红包"><label class="option-label" for="q5c"><span class="option-icon"></span>直接发红包</label>
+        <input class="option-item" type="radio" name="q5" id="q5d" value="什么都不送"><label class="option-label" for="q5d"><span class="option-icon"></span>什么都不送</label>
+      </div>
+      <div class="err-tip">请选择一项</div>
+    </div>
+
+    <!-- ── 三、产品感知 ── -->
+    <div class="section-title">三、产品感知</div>
+
+    <!-- Q6 -->
+    <div class="question" id="q6-wrap" data-required="true">
+      <div class="q-label"><span class="q-num">6</span>如果有一款"校园情感文创月饼礼盒"，主打类似"我在河大，很想你"，你第一感觉是？</div>
+      <div class="options">
+        <input class="option-item" type="radio" name="q6" id="q6a" value="很有感觉，愿意了解"><label class="option-label" for="q6a"><span class="option-icon"></span>很有感觉，愿意了解</label>
+        <input class="option-item" type="radio" name="q6" id="q6b" value="还可以，但一般"><label class="option-label" for="q6b"><span class="option-icon"></span>还可以，但一般</label>
+        <input class="option-item" type="radio" name="q6" id="q6c" value="没什么感觉"><label class="option-label" for="q6c"><span class="option-icon"></span>没什么感觉</label>
+      </div>
+      <div class="err-tip">请选择一项</div>
+    </div>
+
+    <!-- Q7 -->
+    <div class="question" id="q7-wrap" data-required="true">
+      <div class="q-label"><span class="q-num">7</span>你觉得这种礼盒更适合用来：</div>
+      <div class="options">
+        <input class="option-item" type="radio" name="q7" id="q7a" value="送人（表达心意）"><label class="option-label" for="q7a"><span class="option-icon"></span>送人（表达心意）</label>
+        <input class="option-item" type="radio" name="q7" id="q7b" value="自己吃"><label class="option-label" for="q7b"><span class="option-icon"></span>自己吃</label>
+        <input class="option-item" type="radio" name="q7" id="q7c" value="都可以"><label class="option-label" for="q7c"><span class="option-icon"></span>都可以</label>
+        <input class="option-item" type="radio" name="q7" id="q7d" value="都不太合适"><label class="option-label" for="q7d"><span class="option-icon"></span>都不太合适</label>
+      </div>
+      <div class="err-tip">请选择一项</div>
+    </div>
+
+    <!-- ── 四、价格测试 ── -->
+    <div class="section-title">四、价格测试</div>
+
+    <!-- Q8 -->
+    <div class="question" id="q8-wrap" data-required="true">
+      <div class="q-label"><span class="q-num">8</span>如果是 4 枚装礼盒，你可以接受的价格是？</div>
+      <div class="options">
+        <input class="option-item" type="radio" name="q8" id="q8a" value="39元以内"><label class="option-label" for="q8a"><span class="option-icon"></span>39 元以内</label>
+        <input class="option-item" type="radio" name="q8" id="q8b" value="40–59元"><label class="option-label" for="q8b"><span class="option-icon"></span>40–59 元</label>
+        <input class="option-item" type="radio" name="q8" id="q8c" value="60–79元"><label class="option-label" for="q8c"><span class="option-icon"></span>60–79 元</label>
+        <input class="option-item" type="radio" name="q8" id="q8d" value="80元以上"><label class="option-label" for="q8d"><span class="option-icon"></span>80 元以上</label>
+      </div>
+      <div class="err-tip">请选择一项</div>
+    </div>
+
+    <!-- Q9 -->
+    <div class="question" id="q9-wrap" data-required="true">
+      <div class="q-label"><span class="q-num">9</span>如果价格是 59 元，你的态度是：</div>
+      <div class="options">
+        <input class="option-item" type="radio" name="q9" id="q9a" value="可以接受，会考虑购买"><label class="option-label" for="q9a"><span class="option-icon"></span>可以接受，会考虑购买</label>
+        <input class="option-item" type="radio" name="q9" id="q9b" value="有点贵，但可能会买"><label class="option-label" for="q9b"><span class="option-icon"></span>有点贵，但可能会买</label>
+        <input class="option-item" type="radio" name="q9" id="q9c" value="偏贵，不太会买"><label class="option-label" for="q9c"><span class="option-icon"></span>偏贵，不太会买</label>
+      </div>
+      <div class="err-tip">请选择一项</div>
+    </div>
+
+    <!-- ── 五、转化意愿 ── -->
+    <div class="section-title">五、转化意愿</div>
+
+    <!-- Q10 -->
+    <div class="question" id="q10-wrap" data-required="true">
+      <div class="q-label"><span class="q-num">10</span>如果中秋前在学校看到这个礼盒预售，你会不会考虑购买？</div>
+      <div class="options">
+        <input class="option-item" type="radio" name="q10" id="q10a" value="会"><label class="option-label" for="q10a"><span class="option-icon"></span>会</label>
+        <input class="option-item" type="radio" name="q10" id="q10b" value="看情况"><label class="option-label" for="q10b"><span class="option-icon"></span>看情况</label>
+        <input class="option-item" type="radio" name="q10" id="q10c" value="不会"><label class="option-label" for="q10c"><span class="option-icon"></span>不会</label>
+      </div>
+      <div class="err-tip">请选择一项</div>
+    </div>
+
+    <!-- Q11 -->
+    <div class="question" id="q11-wrap" data-required="true">
+      <div class="q-label"><span class="q-num">11</span>如果你觉得合适，你更可能：</div>
+      <div class="options">
+        <input class="option-item" type="radio" name="q11" id="q11a" value="自己买一盒"><label class="option-label" for="q11a"><span class="option-icon"></span>自己买一盒</label>
+        <input class="option-item" type="radio" name="q11" id="q11b" value="和同学一起团购"><label class="option-label" for="q11b"><span class="option-icon"></span>和同学一起团购</label>
+        <input class="option-item" type="radio" name="q11" id="q11c" value="不会买"><label class="option-label" for="q11c"><span class="option-icon"></span>不会买</label>
+      </div>
+      <div class="err-tip">请选择一项</div>
+    </div>
+
+    <!-- ── 六、开放问题 ── -->
+    <div class="section-title">六、开放问题</div>
+
+    <!-- Q12 -->
+    <div class="question" id="q12-wrap">
+      <div class="q-label"><span class="q-num">12</span>你觉得这种礼盒最吸引你的地方是？<span class="optional">（选填）</span></div>
+      <textarea class="text-input" name="q12" id="q12" rows="3" placeholder="随便写，哪怕一两个字也好～"></textarea>
+    </div>
+
+    <!-- ── 七、收尾 ── -->
+    <div class="section-title">七、收尾</div>
+
+    <!-- Q13 -->
+    <div class="question" id="q13-wrap">
+      <div class="q-label"><span class="q-num">13</span>如果这款礼盒上线预售，你愿意了解吗？<span class="optional">（可选）</span></div>
+      <div class="options">
+        <input class="option-item" type="radio" name="q13" id="q13a" value="愿意"><label class="option-label" for="q13a"><span class="option-icon"></span>愿意（可留下联系方式）</label>
+        <input class="option-item" type="radio" name="q13" id="q13b" value="不需要"><label class="option-label" for="q13b"><span class="option-icon"></span>不需要</label>
+      </div>
+      <!-- 留联系方式 -->
+      <div id="contact-block">
+        <label>📱 留下你的微信 / 手机号（任选其一即可）</label>
+        <input type="text" id="contact-input" name="contact" placeholder="微信号 or 手机号" />
+      </div>
+    </div>
+
+    <!-- 提交 -->
+    <button type="submit" class="submit-btn" id="submit-btn">🎑 提交问卷</button>
+
+  </form>
+
+  <!-- 成功页 -->
+  <div id="success-page">
+    <span class="success-icon">🎉</span>
+    <h2>已成功提交，谢谢你！</h2>
+    <p>你的反馈非常宝贵，<br>我们会认真参考每一份问卷 🙏<br><br>祝中秋快乐，月圆人团圆 🌕</p>
+  </div>
+
+</div><!-- /.card -->
+
+<script>
+  // ========================================================
+  // ⚠️  请在下方填入你的 EmailJS 配置
+  // ========================================================
+  const EMAILJS_PUBLIC_KEY  = "pzsgGLbkj2v1QezW1";
+  const EMAILJS_SERVICE_ID  = "service_8tszegk";
+  const EMAILJS_TEMPLATE_ID = "template_f5uyoj2";
+  // ========================================================
+
+  emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+
+  // ── 进度计算 ──
+  const REQUIRED_NAMES = ["q1","q3","q4","q5","q6","q7","q8","q9","q10","q11"];
+  const TOTAL = 13;
+
+  function calcProgress() {
+    let done = 0;
+    // 必填题
+    REQUIRED_NAMES.forEach(n => {
+      const inputs = document.querySelectorAll(`[name="${n}"]`);
+      const isCheckbox = inputs[0] && inputs[0].type === "checkbox";
+      if (isCheckbox) {
+        if ([...inputs].some(i => i.checked)) done++;
+      } else {
+        if ([...inputs].some(i => i.checked)) done++;
+      }
+    });
+    // 选填题 q2 q12 q13
+    if (document.querySelector('[name="q2"]:checked')) done++;
+    if (document.getElementById("q12").value.trim()) done++;
+    if (document.querySelector('[name="q13"]:checked')) done++;
+    return Math.min(done, TOTAL);
+  }
+
+  function updateProgress() {
+    const done = calcProgress();
+    document.getElementById("progress-text").textContent = `${done} / ${TOTAL}`;
+    document.getElementById("progress-fill").style.width = `${(done / TOTAL) * 100}%`;
+  }
+
+  document.getElementById("survey-form").addEventListener("change", updateProgress);
+  document.getElementById("q12").addEventListener("input", updateProgress);
+
+  // ── 联系方式显隐 ──
+  document.querySelectorAll('[name="q13"]').forEach(el => {
+    el.addEventListener("change", () => {
+      document.getElementById("contact-block").style.display =
+        el.value === "愿意" && el.checked ? "block" : "none";
+    });
+  });
+
+  // ── 验证 ──
+  function validate() {
+    let ok = true;
+    const required = {
+      q1:  { type: "radio",    msg: "请选择你的年级" },
+      q3:  { type: "radio",    msg: "请选择一项" },
+      q4:  { type: "checkbox", msg: "请至少选择一项" },
+      q5:  { type: "radio",    msg: "请选择一项" },
+      q6:  { type: "radio",    msg: "请选择一项" },
+      q7:  { type: "radio",    msg: "请选择一项" },
+      q8:  { type: "radio",    msg: "请选择一项" },
+      q9:  { type: "radio",    msg: "请选择一项" },
+      q10: { type: "radio",    msg: "请选择一项" },
+      q11: { type: "radio",    msg: "请选择一项" },
+    };
+    Object.entries(required).forEach(([name, cfg]) => {
+      const wrap = document.getElementById(`${name}-wrap`);
+      const inputs = document.querySelectorAll(`[name="${name}"]`);
+      const checked = [...inputs].some(i => i.checked);
+      if (!checked) {
+        wrap.classList.add("has-error");
+        ok = false;
+      } else {
+        wrap.classList.remove("has-error");
+      }
+    });
+    return ok;
+  }
+
+  // 实时清除错误
+  document.getElementById("survey-form").addEventListener("change", e => {
+    if (e.target.name) {
+      const wrap = document.getElementById(`${e.target.name}-wrap`);
+      if (wrap) wrap.classList.remove("has-error");
+    }
+  });
+
+  // ── 提交 ──
+  document.getElementById("survey-form").addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!validate()) {
+      document.querySelector(".has-error").scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+
+    const btn = document.getElementById("submit-btn");
+    btn.disabled = true;
+    btn.textContent = "提交中…";
+
+    // 收集数据
+    const get = name => {
+      const inputs = document.querySelectorAll(`[name="${name}"]`);
+      if (!inputs.length) return "";
+      if (inputs[0].type === "checkbox") {
+        return [...inputs].filter(i => i.checked).map(i => i.value).join("、") || "未选";
+      }
+      if (inputs[0].type === "radio") {
+        const sel = [...inputs].find(i => i.checked);
+        return sel ? sel.value : "未选";
+      }
+      return inputs[0].value.trim() || "未填";
+    };
+
+    const now = new Date();
+    const pad = n => String(n).padStart(2, "0");
+    const submitTime = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+    const fields = [
+      ["年级", get("q1")],
+      ["性别", get("q2") || "未填"],
+      ["是否送礼", get("q3")],
+      ["送给谁", get("q4")],
+      ["替代选择", get("q5")],
+      ["产品感知", get("q6")],
+      ["礼盒用途", get("q7")],
+      ["接受价格", get("q8")],
+      ["59元态度", get("q9")],
+      ["购买意愿", get("q10")],
+      ["团购意向", get("q11")],
+      ["最吸引点", document.getElementById("q12").value.trim() || "（未填写）"],
+      ["是否了解", get("q13") || "未选"],
+      ["联系方式", document.getElementById("contact-input").value.trim() || "（未留）"],
+      ["提交时间", submitTime],
+    ];
+    const rows = fields.map(([k, v]) =>
+      `<tr><td style="border:1px solid #ddd;padding:10px;font-weight:bold;background:#f9f9f9;">${k}</td><td style="border:1px solid #ddd;padding:10px;">${v}</td></tr>`
+    ).join("");
+    const html_content = `<table style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:14px;">${rows}</table>`;
+
+    const params = { html_content };
+
+    try {
+      await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, params);
+      document.getElementById("survey-form").style.display = "none";
+      document.getElementById("success-page").style.display = "block";
+      document.querySelector(".progress-wrap").style.display = "none";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (err) {
+      console.error(err);
+      btn.disabled = false;
+      btn.textContent = "🎑 提交问卷";
+      alert("提交失败，请检查网络后重试。\n如果问题持续，请联系问卷发布者。");
+    }
+  });
+</script>
+</body>
+</html>
